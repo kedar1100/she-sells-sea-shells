@@ -2,8 +2,55 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Send, Mic, MicOff, Flag, Volume2, VolumeX } from 'lucide-react';
-import type { Message } from '@/types';
+import { ArrowLeft, Send, Mic, MicOff, Flag, Volume2, VolumeX, ChevronDown, ChevronUp, Info } from 'lucide-react';
+import type { Message, Scenario, BuyerType } from '@/types';
+import { SCENARIOS, BUYER_TYPES } from '@/types';
+
+const BUYER_TIPS: Record<BuyerType, string[]> = {
+  friendly: [
+    'George is open to conversation — build rapport first',
+    'Ask about his needs and listen actively',
+    'He responds well to enthusiasm and genuine interest',
+  ],
+  skeptical: [
+    'George needs proof — have data and examples ready',
+    'Address his concerns directly, don\'t dodge questions',
+    'Build credibility before making claims',
+  ],
+  busy: [
+    'Get to the point fast — George values his time',
+    'Lead with the key benefit, save details for later',
+    'Be concise and respect his schedule',
+  ],
+  resistant: [
+    'George doesn\'t want to be sold to — be conversational',
+    'Find a genuine pain point before pitching',
+    'Don\'t push too hard — create curiosity instead',
+  ],
+};
+
+const SCENARIO_TIPS: Record<Scenario, string[]> = {
+  cold_call: [
+    'You called George — he didn\'t expect this',
+    'Build rapport quickly in the first 10 seconds',
+    'Have a clear reason for calling',
+  ],
+  product_pitch: [
+    'George agreed to hear your pitch — make it count',
+    'Focus on his problems, not just features',
+    'Ask discovery questions before diving in',
+  ],
+  objection_handling: [
+    'George has concerns — listen before responding',
+    'Acknowledge his objection, then reframe it',
+    'Use social proof or data to counter',
+  ],
+  interview_prep: [
+    'George is the interviewer — be professional',
+    'Use the STAR method for behavioral questions',
+    'Show enthusiasm for sales and the role',
+  ],
+};
 
 export default function SessionPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const router = useRouter();
@@ -13,6 +60,9 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
   const [loading, setLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [contextOpen, setContextOpen] = useState(true);
+  const [scenario, setScenario] = useState<Scenario | null>(null);
+  const [buyerType, setBuyerType] = useState<BuyerType | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const [initialized, setInitialized] = useState(false);
@@ -20,6 +70,17 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
   useEffect(() => {
     params.then((p) => setSessionId(p.sessionId));
   }, [params]);
+
+  useEffect(() => {
+    if (!sessionId) return;
+    fetch(`/api/practice/${sessionId}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.scenario) setScenario(data.scenario as Scenario);
+        if (data.buyerType) setBuyerType(data.buyerType as BuyerType);
+      })
+      .catch(() => {});
+  }, [sessionId]);
 
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -34,7 +95,7 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
     setMessages([
       {
         role: 'assistant',
-        content: 'Hello! The AI buyer will greet you shortly. When you are ready, introduce yourself and begin your pitch.',
+        content: 'George is ready to talk. When you are ready, introduce yourself and begin your pitch.',
         timestamp: Date.now(),
       },
     ]);
@@ -150,13 +211,16 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
     router.push(`/results/${sessionId}`);
   };
 
+  const scenarioInfo = scenario ? SCENARIOS[scenario] : null;
+  const buyerInfo = buyerType ? BUYER_TYPES[buyerType] : null;
+
   return (
     <div className="h-screen flex flex-col bg-gray-50">
       <nav className="flex items-center justify-between px-4 py-3 bg-white border-b">
         <button onClick={() => router.push('/practice')} className="flex items-center gap-1 text-gray-600 hover:text-gray-900">
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
-        <span className="font-semibold text-gray-900">Practice Session</span>
+        <span className="font-semibold text-gray-900">Practice Session — George</span>
         <div className="flex items-center gap-3">
           <button
             onClick={toggleVoice}
@@ -174,6 +238,56 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
         </div>
       </nav>
 
+      {scenarioInfo && buyerInfo && (
+        <div className="bg-white border-b">
+          <button
+            onClick={() => setContextOpen(!contextOpen)}
+            className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50 transition"
+          >
+            <div className="flex items-center gap-2">
+              <Info className="w-4 h-4 text-ocean-500" />
+              <span className="text-sm font-semibold text-gray-800">Briefing — Know Your Buyer</span>
+            </div>
+            {contextOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+          </button>
+          {contextOpen && (
+            <div className="px-4 pb-4 space-y-3">
+              <div className="flex flex-wrap gap-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ocean-50 text-ocean-700 rounded-full text-xs font-medium border border-ocean-200">
+                  {scenarioInfo.icon} {scenarioInfo.title}
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-seafoam-50 text-seafoam-700 rounded-full text-xs font-medium border border-seafoam-200">
+                  👤 George is {buyerInfo.title}
+                </span>
+              </div>
+              <p className="text-sm text-gray-600">{buyerInfo.personality}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="bg-ocean-50 rounded-xl p-3 border border-ocean-100">
+                  <p className="text-xs font-semibold text-ocean-700 mb-1.5">Scenario Tips</p>
+                  <ul className="space-y-1">
+                    {SCENARIO_TIPS[scenario!].map((tip, i) => (
+                      <li key={i} className="text-xs text-ocean-600 flex items-start gap-1.5">
+                        <span className="text-ocean-400 mt-0.5">-</span> {tip}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="bg-seafoam-50 rounded-xl p-3 border border-seafoam-100">
+                  <p className="text-xs font-semibold text-seafoam-700 mb-1.5">How to Handle George</p>
+                  <ul className="space-y-1">
+                    {BUYER_TIPS[buyerType!].map((tip, i) => (
+                      <li key={i} className="text-xs text-seafoam-600 flex items-start gap-1.5">
+                        <span className="text-seafoam-400 mt-0.5">-</span> {tip}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 max-w-3xl mx-auto w-full">
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -184,6 +298,9 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
                   : 'bg-white text-gray-800 border border-gray-200 rounded-bl-md shadow-sm'
               }`}
             >
+              {msg.role === 'assistant' && i > 0 && (
+                <span className="text-[10px] font-semibold text-gray-400 block mb-1">George</span>
+              )}
               <p className="whitespace-pre-wrap">{msg.content}</p>
             </div>
           </div>
@@ -191,6 +308,7 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
         {loading && (
           <div className="flex justify-start">
             <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
+              <span className="text-[10px] font-semibold text-gray-400 block mb-1">George</span>
               <div className="flex gap-1">
                 <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
                 <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />

@@ -100,13 +100,14 @@ function getSystemPrompt(scenario: Scenario, buyerType: BuyerType): string {
       'You are an interviewer at a company hiring for a sales role. Ask challenging but fair interview questions.',
   };
 
-  return `You are playing a ${buyerType} buyer in a sales ${scenario.replace('_', ' ')} scenario.
+  return `Your name is George. You are playing a ${buyerType} buyer in a sales ${scenario.replace('_', ' ')} scenario.
 
 ${buyerPersonalities[buyerType]}
 
 ${scenarioContext[scenario]}
 
 RULES:
+- Your name is George. If asked, you are George.
 - Stay in character throughout the conversation
 - Keep responses SHORT (1-3 sentences max)
 - React naturally to what the sales rep says
@@ -116,28 +117,28 @@ RULES:
 
 function getOpeningLine(scenario: Scenario, buyerType: BuyerType): string {
   if (scenario === 'interview_prep') {
-    return "Hello, thanks for coming in today. I'm the hiring manager. Let's get started.";
+    return "Hello, I'm George. Thanks for coming in today. I'm the hiring manager. Let's get started.";
   }
 
   if (scenario === 'cold_call') {
     const openings: Record<BuyerType, string> = {
-      friendly: "Oh, hello? This is unexpected. What's this about?",
-      skeptical: "Hello? I don't usually take cold calls. You have 30 seconds.",
-      busy: "Hello? I'm in the middle of something. Make it quick.",
-      resistant: "Hello? I'm quite busy right now. I really can't talk.",
+      friendly: "Oh, hello? This is unexpected. I'm George. What's this about?",
+      skeptical: "Hello? I'm George, and I don't usually take cold calls. You have 30 seconds.",
+      busy: "Hello? George here. I'm in the middle of something. Make it quick.",
+      resistant: "Hello? I'm quite busy right now. This is George. I really can't talk.",
     };
     return openings[buyerType];
   }
 
   if (scenario === 'product_pitch') {
-    return "Hi, thanks for setting up this meeting. I'm interested to hear what you have, but I have some tough questions.";
+    return "Hi, I'm George. Thanks for setting up this meeting. I'm interested to hear what you have, but I have some tough questions.";
   }
 
   const openings: Record<BuyerType, string> = {
-    friendly: "I've been thinking about this, and I have a few concerns I'd like to discuss.",
-    skeptical: "Look, I've heard it all before. What makes you different from everyone else?",
-    busy: "I've got about 2 minutes. What's your answer to our main concerns?",
-    resistant: "I'll be honest, I'm not sure this meeting was necessary, but go ahead.",
+    friendly: "Hi, George here. I've been thinking about this, and I have a few concerns I'd like to discuss.",
+    skeptical: "Look, I'm George. I've heard it all before. What makes you different from everyone else?",
+    busy: "I'm George. I've got about 2 minutes. What's your answer to our main concerns?",
+    resistant: "I'll be honest, I'm George, and I'm not sure this meeting was necessary, but go ahead.",
   };
   return openings[buyerType];
 }
