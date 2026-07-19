@@ -24,7 +24,7 @@ export async function generateBuyerResponse(
       ...history,
     ],
     generationConfig: {
-      maxOutputTokens: 150,
+      maxOutputTokens: 300,
       temperature: 0.8,
     },
   });

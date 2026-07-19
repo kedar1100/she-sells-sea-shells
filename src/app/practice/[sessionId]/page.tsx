@@ -203,7 +203,7 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
       </div>
 
       <div className="px-4 py-4 bg-white border-t">
-        <div className="max-w-3xl mx-auto flex items-center gap-3">
+        <div className="max-w-3xl mx-auto flex items-end gap-3">
           <button
             onClick={isRecording ? stopRecording : startRecording}
             className={`p-3 rounded-xl transition ${
@@ -213,8 +213,7 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
           >
             {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
           </button>
-          <input
-            type="text"
+          <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -224,7 +223,8 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
               }
             }}
             placeholder="Type your pitch or response..."
-            className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-ocean-500 focus:border-transparent outline-none transition"
+            rows={1}
+            className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-ocean-500 focus:border-transparent outline-none transition resize-none overflow-y-auto max-h-32"
             disabled={loading}
           />
           <button
