@@ -65,6 +65,14 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const [initialized, setInitialized] = useState(false);
+  const [hasSpeechRecognition, setHasSpeechRecognition] = useState(false);
+
+  useEffect(() => {
+    setHasSpeechRecognition(
+      typeof window !== 'undefined' &&
+        ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
+    );
+  }, []);
 
   useEffect(() => {
     params.then((p) => setSessionId(p.sessionId));
@@ -166,11 +174,6 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
   };
 
   const startRecording = () => {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      alert('Speech recognition is not supported in your browser.');
-      return;
-    }
-
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognitionAPI();
     recognition.continuous = false;
@@ -223,8 +226,9 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
         <div className="flex items-center gap-3">
           <button
             onClick={toggleVoice}
-            className={`p-2 rounded-lg transition ${voiceEnabled ? 'bg-ocean-100 text-ocean-700' : 'text-gray-400 hover:text-gray-600'}`}
-            title={voiceEnabled ? 'Disable voice' : 'Enable voice'}
+            disabled={!hasSpeechRecognition}
+            className={`p-2 rounded-lg transition ${!hasSpeechRecognition ? 'text-gray-300 cursor-not-allowed' : voiceEnabled ? 'bg-ocean-100 text-ocean-700' : 'text-gray-400 hover:text-gray-600'}`}
+            title={!hasSpeechRecognition ? 'Voice not supported in this browser' : voiceEnabled ? 'Disable voice' : 'Enable voice'}
           >
             {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
@@ -339,11 +343,16 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
           <div className="px-4 py-4 bg-white border-t shrink-0">
             <div className="max-w-3xl mx-auto flex items-end gap-3">
               <button
-                onClick={isRecording ? stopRecording : startRecording}
+                onClick={hasSpeechRecognition ? (isRecording ? stopRecording : startRecording) : undefined}
+                disabled={!hasSpeechRecognition}
                 className={`p-3 rounded-xl transition ${
-                  isRecording ? 'bg-coral-500 text-white animate-pulse' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  !hasSpeechRecognition
+                    ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                    : isRecording
+                      ? 'bg-coral-500 text-white animate-pulse'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
-                title={isRecording ? 'Stop recording' : 'Start voice input'}
+                title={!hasSpeechRecognition ? 'Voice input not supported in this browser' : isRecording ? 'Stop recording' : 'Start voice input'}
               >
                 {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               </button>
