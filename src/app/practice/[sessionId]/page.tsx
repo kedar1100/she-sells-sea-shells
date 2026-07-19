@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Send, Mic, MicOff, Flag, Volume2, VolumeX, ChevronDown, ChevronUp, Info } from 'lucide-react';
+import { ArrowLeft, Send, Mic, MicOff, Flag, Volume2, VolumeX, Info } from 'lucide-react';
 import type { Message, Scenario, BuyerType } from '@/types';
 import { SCENARIOS, BUYER_TYPES } from '@/types';
 
@@ -60,7 +60,6 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
   const [loading, setLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [contextOpen, setContextOpen] = useState(true);
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [buyerType, setBuyerType] = useState<BuyerType | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -216,7 +215,7 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
 
   return (
     <div className="h-screen flex flex-col bg-gray-50">
-      <nav className="flex items-center justify-between px-4 py-3 bg-white border-b">
+      <nav className="flex items-center justify-between px-4 py-3 bg-white border-b shrink-0">
         <button onClick={() => router.push('/practice')} className="flex items-center gap-1 text-gray-600 hover:text-gray-900">
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
@@ -238,120 +237,139 @@ export default function SessionPage({ params }: { params: Promise<{ sessionId: s
         </div>
       </nav>
 
-      {scenarioInfo && buyerInfo && (
-        <div className="bg-white border-b">
-          <button
-            onClick={() => setContextOpen(!contextOpen)}
-            className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50 transition"
-          >
+      <div className="flex-1 flex min-h-0">
+        {/* Left Panel — Briefing */}
+        <div className="w-[38%] border-r bg-white flex flex-col min-h-0">
+          <div className="px-4 py-3 border-b bg-gray-50 shrink-0">
             <div className="flex items-center gap-2">
               <Info className="w-4 h-4 text-ocean-500" />
-              <span className="text-sm font-semibold text-gray-800">Briefing — Know Your Buyer</span>
+              <span className="text-sm font-semibold text-gray-800">Briefing</span>
             </div>
-            {contextOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
-          </button>
-          {contextOpen && (
-            <div className="px-4 pb-4 space-y-3">
-              <div className="flex flex-wrap gap-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ocean-50 text-ocean-700 rounded-full text-xs font-medium border border-ocean-200">
-                  {scenarioInfo.icon} {scenarioInfo.title}
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-seafoam-50 text-seafoam-700 rounded-full text-xs font-medium border border-seafoam-200">
-                  👤 George is {buyerInfo.title}
-                </span>
-              </div>
-              <p className="text-sm text-gray-600">{buyerInfo.personality}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="bg-ocean-50 rounded-xl p-3 border border-ocean-100">
-                  <p className="text-xs font-semibold text-ocean-700 mb-1.5">Scenario Tips</p>
-                  <ul className="space-y-1">
+          </div>
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+            {scenarioInfo && buyerInfo ? (
+              <>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-2">Scenario</p>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ocean-50 text-ocean-700 rounded-full text-xs font-medium border border-ocean-200">
+                    {scenarioInfo.icon} {scenarioInfo.title}
+                  </span>
+                  <p className="text-xs text-gray-500 mt-2">{scenarioInfo.description}</p>
+                </div>
+
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-2">Your Buyer — George</p>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-seafoam-50 text-seafoam-700 rounded-full text-xs font-medium border border-seafoam-200">
+                    👤 {buyerInfo.title}
+                  </span>
+                  <p className="text-xs text-gray-500 mt-2">{buyerInfo.personality}</p>
+                </div>
+
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-2">Scenario Tips</p>
+                  <ul className="space-y-2">
                     {SCENARIO_TIPS[scenario!].map((tip, i) => (
-                      <li key={i} className="text-xs text-ocean-600 flex items-start gap-1.5">
-                        <span className="text-ocean-400 mt-0.5">-</span> {tip}
+                      <li key={i} className="text-xs text-gray-600 flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-ocean-400 mt-1.5 shrink-0" />
+                        {tip}
                       </li>
                     ))}
                   </ul>
                 </div>
-                <div className="bg-seafoam-50 rounded-xl p-3 border border-seafoam-100">
-                  <p className="text-xs font-semibold text-seafoam-700 mb-1.5">How to Handle George</p>
-                  <ul className="space-y-1">
+
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-2">How to Handle George</p>
+                  <ul className="space-y-2">
                     {BUYER_TIPS[buyerType!].map((tip, i) => (
-                      <li key={i} className="text-xs text-seafoam-600 flex items-start gap-1.5">
-                        <span className="text-seafoam-400 mt-0.5">-</span> {tip}
+                      <li key={i} className="text-xs text-gray-600 flex items-start gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-seafoam-400 mt-1.5 shrink-0" />
+                        {tip}
                       </li>
                     ))}
                   </ul>
                 </div>
-              </div>
-            </div>
-          )}
+
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-amber-600 mb-1">Reminder</p>
+                  <p className="text-xs text-amber-700">
+                    George will judge you on: <strong>Opening</strong>, <strong>Objection Handling</strong>, <strong>Pacing</strong>, and <strong>Closing</strong>.
+                  </p>
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center justify-center h-full text-gray-400 text-sm">Loading briefing...</div>
+            )}
+          </div>
         </div>
-      )}
 
-      <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 max-w-3xl mx-auto w-full">
-        {messages.map((msg, i) => (
-          <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div
-              className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
-                msg.role === 'user'
-                  ? 'bg-ocean-600 text-white rounded-br-md'
-                  : 'bg-white text-gray-800 border border-gray-200 rounded-bl-md shadow-sm'
-              }`}
-            >
-              {msg.role === 'assistant' && i > 0 && (
-                <span className="text-[10px] font-semibold text-gray-400 block mb-1">George</span>
-              )}
-              <p className="whitespace-pre-wrap">{msg.content}</p>
-            </div>
-          </div>
-        ))}
-        {loading && (
-          <div className="flex justify-start">
-            <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
-              <span className="text-[10px] font-semibold text-gray-400 block mb-1">George</span>
-              <div className="flex gap-1">
-                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+        {/* Right Panel — Chat */}
+        <div className="flex-1 flex flex-col min-h-0 min-w-0">
+          <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4 max-w-3xl mx-auto w-full">
+            {messages.map((msg, i) => (
+              <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className={`max-w-[85%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+                    msg.role === 'user'
+                      ? 'bg-ocean-600 text-white rounded-br-md'
+                      : 'bg-white text-gray-800 border border-gray-200 rounded-bl-md shadow-sm'
+                  }`}
+                >
+                  {msg.role === 'assistant' && (
+                    <span className="text-[10px] font-semibold text-gray-400 block mb-1">George</span>
+                  )}
+                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                </div>
               </div>
+            ))}
+            {loading && (
+              <div className="flex justify-start">
+                <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
+                  <span className="text-[10px] font-semibold text-gray-400 block mb-1">George</span>
+                  <div className="flex gap-1">
+                    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  </div>
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          <div className="px-4 py-4 bg-white border-t shrink-0">
+            <div className="max-w-3xl mx-auto flex items-end gap-3">
+              <button
+                onClick={isRecording ? stopRecording : startRecording}
+                className={`p-3 rounded-xl transition ${
+                  isRecording ? 'bg-coral-500 text-white animate-pulse' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+                title={isRecording ? 'Stop recording' : 'Start voice input'}
+              >
+                {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              </button>
+              <textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage(input);
+                  }
+                }}
+                placeholder="Type your pitch or response..."
+                rows={1}
+                className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-ocean-500 focus:border-transparent outline-none transition resize-none overflow-y-auto max-h-32"
+                disabled={loading}
+              />
+              <button
+                onClick={() => sendMessage(input)}
+                disabled={!input.trim() || loading}
+                className="p-3 bg-ocean-600 text-white rounded-xl hover:bg-ocean-700 transition disabled:opacity-50"
+              >
+                <Send className="w-5 h-5" />
+              </button>
             </div>
           </div>
-        )}
-        <div ref={messagesEndRef} />
-      </div>
-
-      <div className="px-4 py-4 bg-white border-t">
-        <div className="max-w-3xl mx-auto flex items-end gap-3">
-          <button
-            onClick={isRecording ? stopRecording : startRecording}
-            className={`p-3 rounded-xl transition ${
-              isRecording ? 'bg-coral-500 text-white animate-pulse' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-            title={isRecording ? 'Stop recording' : 'Start voice input'}
-          >
-            {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-          </button>
-          <textarea
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage(input);
-              }
-            }}
-            placeholder="Type your pitch or response..."
-            rows={1}
-            className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-ocean-500 focus:border-transparent outline-none transition resize-none overflow-y-auto max-h-32"
-            disabled={loading}
-          />
-          <button
-            onClick={() => sendMessage(input)}
-            disabled={!input.trim() || loading}
-            className="p-3 bg-ocean-600 text-white rounded-xl hover:bg-ocean-700 transition disabled:opacity-50"
-          >
-            <Send className="w-5 h-5" />
-          </button>
         </div>
       </div>
     </div>
